@@ -1,0 +1,23 @@
+hi:
+  nav: { home: होम, explore: एक्सप्लोर, child: मेरा बच्चा, chat: चैट, profile: प्रोफ़ाइल, search: खोजें }
+  auth: { login: लॉग इन, signup: साइन अप, logout: लॉग आउट }
+  home:
+    welcome: "नमस्ते, %{name}"
+    todays_tip: आज की पेरेंटिंग टिप
+    todays_food: आज का भोजन सुझाव
+    todays_care: बेबी केयर टिप
+    todays_activity: विकास गतिविधि
+    expert_advice: विशेषज्ञ की सलाह
+    categories: विषय देखें
+    recommended: "%{name} के लिए सुझाव"
+    videos: आपके लिए वीडियो
+    trending: लोकप्रिय लेख
+    food: भोजन सुझाव
+    health: स्वास्थ्य और देखभाल
+    reminders: रिमाइंडर
+    consult_title: पेरेंटिंग विशेषज्ञ से बात करें
+    consult_text: बच्चे के खान-पान, नींद, व्यवहार और विकास पर निजी बातचीत।
+    consult_cta: कंसल्टेशन प्लान देखें
+    open_chat: चैट खोलें
+    add_child: अपने बच्चे को जोड़ें
+    add_child_text: उम्र के अनुसार सुझाव, फ़ूड चार्ट और रिमाइंडर पाने के लिए प्रोफ़ाइल बनाएँ।

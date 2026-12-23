@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Nightly Postgres backup. Usage: bin/backup_db [backup_dir]   (needs DATABASE_URL or PG* env vars)
+# Restore:  pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" <file>.dump
+set -euo pipefail
+dir="${1:-backups}"; mkdir -p "$dir"
+file="$dir/littlesteps-$(date +%Y%m%d-%H%M%S).dump"
+pg_dump --format=custom --no-owner "${DATABASE_URL:-littlesteps_production}" > "$file"
+echo "Wrote $file"
+# keep 14 days
+find "$dir" -name 'littlesteps-*.dump' -mtime +14 -delete

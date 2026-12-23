@@ -1,0 +1,23 @@
+en:
+  nav: { home: Home, explore: Explore, child: My Child, chat: Chat, profile: Profile, search: Search }
+  auth: { login: Log in, signup: Sign up, logout: Log out }
+  home:
+    welcome: "Hello, %{name}"
+    todays_tip: Today's parenting tip
+    todays_food: Today's food idea
+    todays_care: Baby care tip
+    todays_activity: Development activity
+    expert_advice: Expert advice
+    categories: Explore topics
+    recommended: Recommended for %{name}
+    videos: Videos for you
+    trending: Trending articles
+    food: Food recommendations
+    health: Health & care
+    reminders: Reminders
+    consult_title: Talk to a parenting expert
+    consult_text: Private one-to-one chat about your child's feeding, sleep, behaviour and development.
+    consult_cta: See consultation plans
+    open_chat: Open chat
+    add_child: Add your child
+    add_child_text: Create a profile to unlock age-wise tips, food charts and reminders.
