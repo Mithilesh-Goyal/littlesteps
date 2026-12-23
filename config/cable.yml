@@ -5,5 +5,5 @@ test:
   adapter: test
 
 production:
-  adapter: postgresql
+  adapter: <%= ENV.fetch("CABLE_ADAPTER", "postgresql") %>
   channel_prefix: littlesteps_production

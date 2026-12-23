@@ -1,10 +1,7 @@
-# Render Blueprint — creates the web service and PostgreSQL database.
+# Render Blueprint — creates the web service (database lives on Neon).
 # Dashboard → New → Blueprint → pick this repo. Fill the "sync: false" values when prompted.
-databases:
-  - name: littlesteps-db
-    databaseName: littlesteps
-    user: littlesteps
-    plan: free # free DBs expire after 30 days and have no backups — use a paid plan for real data
+# Database: external Neon Postgres (Render allows only one free database per account).
+# You enter DATABASE_URL yourself in the dashboard — it is never stored in git.
 
 services:
   - type: web
@@ -14,7 +11,11 @@ services:
     healthCheckPath: /up
     envVars:
       - key: DATABASE_URL
-        fromDatabase: { name: littlesteps-db, property: connectionString }
+        sync: false # Neon DIRECT connection string (host WITHOUT "-pooler"), ending in ?sslmode=require
+      # One web instance → in-process chat broadcasting. Neon's pooler breaks Postgres LISTEN/NOTIFY.
+      # If you ever run 2+ instances, remove this line (falls back to the postgresql adapter).
+      - key: CABLE_ADAPTER
+        value: async
       - key: SECRET_KEY_BASE
         generateValue: true
       # Encryption of children's medical history. Generated once; never change or lose these.
