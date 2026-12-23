@@ -1,0 +1,8 @@
+<div class="msg" id="message_<%= message.id %>" data-role="<%= message.role %>">
+  <% case message.kind when "system" %><%= message.body %>
+  <% when "image" %><%= link_to message_file_path(message), target: "_blank", rel: "noopener" do %><img class="shot" src="<%= message_file_path(message) %>" alt="Photo" loading="lazy"><% end %><% if message.body.present? %><div class="text"><%= message.body %></div><% end %>
+  <% when "voice" %><audio controls preload="none" src="<%= message_file_path(message) %>"></audio>
+  <% when "document" %><a class="docchip" href="<%= message_file_path(message) %>" target="_blank" rel="noopener">📄 <span><%= message.file.filename %><br><small class="muted"><%= number_to_human_size message.file.byte_size %></small></span></a><% if message.body.present? %><div class="text"><%= message.body %></div><% end %>
+  <% else %><div class="text"><%= message.body %></div><% end %>
+  <% unless message.system? %><div class="meta"><%= clock_time(message.created_at) %> <%= render "messages/receipt", message: message %></div><% end %>
+</div>

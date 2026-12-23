@@ -1,0 +1,27 @@
+<% content_for :title, "Create account" %>
+<div class="auth-wrap"><div class="auth-card">
+  <h1>Create your account 🌱</h1>
+  <p class="muted">Free to join. You only pay when you book a consultation.</p>
+  <%= form_for(resource, as: resource_name, url: user_registration_path) do |f| %>
+    <% if resource.errors.any? %><div class="errors">Please fix the following:<ul><% resource.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+    <div class="field"><%= f.label :name, "Your name" %><%= f.text_field :name, required: true, autocomplete: "name" %></div>
+    <div class="form-grid two">
+      <div class="field"><%= f.label :phone, "Mobile number" %><%= f.telephone_field :phone, autocomplete: "tel", placeholder: "98765 43210", inputmode: "tel" %></div>
+      <div class="field"><%= f.label :email, "Email" %><%= f.email_field :email, autocomplete: "email" %></div>
+    </div>
+    <p class="hint" style="margin-top:-8px">Enter at least one of mobile or email. You can use either to log in.</p>
+    <div class="form-grid two">
+      <div class="field"><%= f.label :password %><%= f.password_field :password, autocomplete: "new-password", required: true, minlength: 8 %><div class="hint">At least 8 characters</div></div>
+      <div class="field"><%= f.label :password_confirmation, "Confirm password" %><%= f.password_field :password_confirmation, autocomplete: "new-password", required: true %></div>
+    </div>
+    <div class="field"><%= f.label :relation, "I am the child's" %><%= f.select :relation, %w[Mother Father Guardian Grandparent Other], { include_blank: true } %></div>
+    <div class="field"><label for="referral_code">Referral code (optional)</label><%= text_field_tag :referral_code, params[:referral_code] || session[:referral_code], autocomplete: "off" %></div>
+    <label class="check field"><%= f.check_box :consent, {}, "1", "0" %> <span>I am a parent/legal guardian and I consent to LittleSteps storing my and my child's information as described in the <%= link_to "Privacy Policy", privacy_path, target: "_blank" %> and <%= link_to "Terms", terms_path, target: "_blank" %>.</span></label>
+    <%= f.submit "Create account", class: "btn btn-block" %>
+  <% end %>
+  <% if Devise.omniauth_configs.key?(:google_oauth2) %>
+    <div class="divider-or">or</div>
+    <%= button_to "Sign up with Google", user_google_oauth2_omniauth_authorize_path, method: :post, class: "btn btn-ghost btn-block", data: { turbo: false } %>
+  <% end %>
+  <p class="center small" style="margin-top:14px">Already registered? <%= link_to "Log in", new_user_session_path %></p>
+</div></div>

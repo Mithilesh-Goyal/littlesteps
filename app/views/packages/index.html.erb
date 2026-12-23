@@ -1,0 +1,8 @@
+<% content_for :title, "Consultation plans" %>
+<div class="page-title"><h1>💬 Consultation plans</h1></div>
+<% if @active %><div class="card" style="background:var(--mint-50);margin-bottom:14px"><b>You have an active consultation</b> — <%= @active.days_left %> days left. <%= link_to "Open chat", chat_path(@active) %></div><% end %>
+<p class="muted">Pick a plan, pay securely with UPI or card, and your private chat with the expert unlocks instantly.</p>
+<% if @packages.empty? %><%= render "shared/empty", emoji: "🎁", title: "No plans available right now", text: "Please check back soon." %><% else %>
+<div class="plans" style="margin-top:20px"><% @packages.each do |p| %><div class="plan <%= 'hl' if p.highlighted? %>"><% if p.highlighted? %><span class="ribbon">Most popular</span><% end %><h3><%= p.name %></h3><p class="muted small"><%= p.description %></p><div class="price"><%= rupees(p.price_paise) %></div><div class="small muted"><%= p.validity_days %> days of private chat</div><ul><% p.feature_list.each do |f| %><li><%= f %></li><% end %></ul><%= link_to "Choose #{p.name}", new_checkout_path(package_id: p.id), class: "btn btn-block #{'btn-peach' if p.highlighted?}" %></div><% end %></div><% end %>
+<div style="margin-top:18px"><%= render "shared/disclaimer" %></div>
+<p class="small muted center" style="margin-top:10px">🔒 Payments by Razorpay · UPI, cards, netbanking · <%= link_to "Payment history", payments_path %></p>

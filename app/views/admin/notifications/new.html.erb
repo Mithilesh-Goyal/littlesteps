@@ -1,0 +1,9 @@
+<% content_for :title, "Send notification" %>
+<%= link_to admin_notifications_path, class: "back" do %><%= icon :back, size: 18 %> Notifications<% end %>
+<h1>Send a notification</h1>
+<div class="card" style="max-width:640px"><%= form_with url: admin_notifications_path, method: :post do %>
+  <div class="field"><%= label_tag :audience, "Audience" %><%= select_tag :audience, options_for_select([["All parents", "all"], ["Parents with a child profile", "with_children"], ["Parents with an active consultation", "active_consultation"]]) %></div>
+  <div class="field"><%= label_tag :title %><%= text_field_tag :title, nil, required: true, maxlength: 120 %></div>
+  <div class="field"><%= label_tag :body, "Message" %><%= text_area_tag :body, nil, rows: 3, maxlength: 500 %></div>
+  <div class="field"><%= label_tag :url, "Open page (optional, e.g. /packages)" %><%= text_field_tag :url %></div>
+  <%= submit_tag "Send now", class: "btn", data: { turbo_confirm: "Send this to the selected parents now?" } %><% end %></div>

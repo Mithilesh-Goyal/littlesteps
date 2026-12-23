@@ -1,0 +1,4 @@
+<% content_for :title, "Edit #{@child.name}" %>
+<%= link_to child_path(@child), class: "back" do %><%= icon :back, size: 18 %> <%= @child.name %><% end %>
+<h1>Edit profile</h1><div class="card"><%= render "form", child: @child %></div>
+<div class="card" style="margin-top:14px"><h3>Delete profile</h3><p class="muted small">Permanently removes <%= @child.name %> and all growth, vaccination and log records.</p><%= button_to "Delete profile", child_path(@child), method: :delete, class: "btn btn-danger btn-sm", form: { data: { turbo_confirm: "Delete #{@child.name} and all their records? This cannot be undone." } } %></div>

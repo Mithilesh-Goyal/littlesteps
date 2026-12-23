@@ -1,0 +1,21 @@
+<% content_for :title, "Dashboard" %>
+<h1>Welcome back, <%= current_user.name.split.first %> 👋</h1>
+<div class="stats" style="margin-top:14px">
+  <div class="stat"><span class="e">👨‍👩‍👧</span><div class="n"><%= @stats[:users] %></div><div class="l">Registered parents</div></div>
+  <div class="stat"><span class="e">🟢</span><div class="n"><%= @stats[:active_users] %></div><div class="l">Active (30 days)</div></div>
+  <div class="stat"><span class="e">👶</span><div class="n"><%= @stats[:children] %></div><div class="l">Child profiles</div></div>
+  <div class="stat"><span class="e">💬</span><div class="n"><%= @stats[:active_consultations] %></div><div class="l">Active consultations</div></div>
+  <%= link_to admin_chats_path(filter: "pending"), class: "stat warn", style: "color:inherit;text-decoration:none" do %><span class="e">⏳</span><div class="n"><%= @stats[:pending] %></div><div class="l">Pending queries</div><% end %>
+  <div class="stat"><span class="e">✅</span><div class="n"><%= @stats[:completed] %></div><div class="l">Completed consultations</div></div>
+  <div class="stat hl"><div class="n"><%= rupees(@stats[:revenue]) %></div><div class="l">Total revenue</div></div>
+  <div class="stat hl"><div class="n"><%= rupees(@stats[:monthly_revenue]) %></div><div class="l">This month</div></div>
+</div>
+<% if @deletions.any? %><div class="warn-box" style="margin-top:16px">⚠️ <b><%= @deletions.size %></b> data-deletion request<%= 's' if @deletions.size > 1 %> awaiting action: <% @deletions.each do |u| %><%= link_to u.name, admin_user_path(u) %> <% end %></div><% end %>
+<div class="two-col" style="margin-top:18px">
+  <div class="card"><div class="section-head"><h2>Chats waiting for a reply</h2><%= link_to "All chats", admin_chats_path, class: "see-all" %></div>
+    <% if @pending_chats.empty? %><%= render "shared/empty", emoji: "🎉", title: "Inbox zero", text: "No parents are waiting for a reply." %>
+    <% else %><div class="list"><% @pending_chats.each do |c| %><%= link_to admin_chat_path(c), class: "chat-list-item" do %><%= child_avatar(c.child, size: 42) if c.child %><div class="grow"><b><%= c.user.name %></b> <span class="small muted">· <%= c.child&.name %> (<%= c.child&.age_label %>)</span><div class="small muted"><%= truncate(c.last_human_message&.body.to_s.presence || "📎 attachment", length: 70) %></div></div><span class="small muted"><%= time_ago_in_words(c.last_message_at || c.created_at) %></span><% end %><% end %></div><% end %></div>
+  <div class="card"><h2>Revenue — last 6 months (₹)</h2><%= bar_chart(@revenue_series.map { |l, v| { label: l, rev: v } }, :rev) %></div>
+</div>
+<div class="card" style="margin-top:16px"><div class="section-head"><h2>Recent payments</h2><%= link_to "All payments", admin_payments_path, class: "see-all" %></div>
+  <div class="table-wrap" style="border:0"><table class="t"><thead><tr><th>Parent</th><th>Package</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody><% @recent_payments.each do |p| %><tr><td><%= p.buyer_name %></td><td><%= p.package.name %></td><td><%= rupees(p.amount_paise) %></td><td><%= status_pill p.status %></td><td><%= link_to short_date(p.created_at), admin_payment_path(p) %></td></tr><% end %><% if @recent_payments.empty? %><tr><td colspan="5" class="muted">No payments yet.</td></tr><% end %></tbody></table></div></div>

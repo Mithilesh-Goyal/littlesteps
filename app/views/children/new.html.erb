@@ -1,0 +1,4 @@
+<% content_for :title, "Add child" %>
+<%= link_to children_path, class: "back" do %><%= icon :back, size: 18 %> Back<% end %>
+<h1>Add your child 👶</h1><p class="muted">This unlocks tips, food charts and reminders for their exact age.</p>
+<div class="card"><%= render "form", child: @child %></div>

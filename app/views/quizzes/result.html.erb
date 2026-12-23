@@ -1,0 +1,4 @@
+<% content_for :title, "Quiz result" %>
+<div class="card center" style="background:var(--mint-50)"><div style="font-size:3rem"><%= @score == @results.size ? "🏆" : "🌟" %></div><h1><%= @score %> / <%= @results.size %></h1><p class="muted">Review the answers below.</p></div>
+<% @results.each_with_index do |r, i| %><div class="card" style="margin-top:12px"><b><%= i + 1 %>. <%= r[:question]["q"] %></b><p style="margin:6px 0"><%= r[:correct] ? "✅ Correct" : "❌ Not quite" %> — answer: <b><%= r[:question]["options"][r[:question]["answer"].to_i] %></b></p><% if r[:question]["explain"].present? %><p class="small muted"><%= r[:question]["explain"] %></p><% end %></div><% end %>
+<p style="margin-top:14px"><%= link_to "More quizzes", quizzes_path, class: "btn btn-soft" %></p>

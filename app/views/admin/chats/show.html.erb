@@ -1,0 +1,13 @@
+<% content_for :title, "Chat — #{@consultation.user.name}" %>
+<%= link_to admin_chats_path, class: "back" do %><%= icon :back, size: 18 %> All chats<% end %>
+<div class="admin-chat">
+  <div><%= render "chats/room", consultation: @consultation, messages: @messages, viewer: @viewer, role: "admin", q: @q, submit_url: consultation_messages_path(@consultation), read_url: read_admin_chat_path(@consultation) %>
+    <% if @consultation.open? %><div style="margin-top:10px" class="right"><%= button_to "Mark consultation completed", close_admin_chat_path(@consultation), class: "btn btn-soft btn-sm", form: { data: { turbo_confirm: "Close this consultation? The parent will be asked for feedback." } } %></div><% end %></div>
+  <aside class="stack">
+    <div class="card"><h3>Parent</h3><p style="margin:0"><%= link_to @consultation.user.name, admin_user_path(@consultation.user) %><br><span class="small muted"><%= @consultation.user.display_contact %></span></p></div>
+    <% if @child %><div class="card"><div class="row"><%= child_avatar(@child, size: 44) %><div><b><%= link_to @child.name, admin_child_path(@child) %></b><div class="small muted"><%= @child.age_label %> · <%= @child.gender %></div></div></div>
+      <dl class="kv" style="margin-top:10px"><dt>Weight</dt><dd><%= @child.latest_growth&.weight_kg || "—" %> kg</dd><dt>Height</dt><dd><%= @child.latest_growth&.height_cm || "—" %> cm</dd><dt>Allergies</dt><dd><%= @child.allergies.presence || "—" %></dd><dt>Feeding</dt><dd><%= @child.feeding_habits.presence || "—" %></dd><dt>Sleep</dt><dd><%= @child.sleep_routine.presence || "—" %></dd><dt>Medical</dt><dd><%= @child.medical_history.presence || "—" %></dd></dl></div><% end %>
+    <div class="card"><h3>Consultation</h3><dl class="kv"><dt>Plan</dt><dd><%= @consultation.package.name %></dd><dt>Started</dt><dd><%= short_date(@consultation.starts_at) %></dd><dt>Expires</dt><dd><%= short_date(@consultation.expires_at) %></dd><dt>Paid</dt><dd><%= link_to rupees(@consultation.payment.amount_paise), admin_payment_path(@consultation.payment) %></dd></dl></div>
+    <% if @history.any? %><div class="card"><h3>Previous consultations</h3><% @history.each do |h| %><p style="margin:0 0 6px"><%= link_to "#{h.package.name} · #{short_date(h.starts_at)}", admin_chat_path(h) %></p><% end %></div><% end %>
+  </aside>
+</div>

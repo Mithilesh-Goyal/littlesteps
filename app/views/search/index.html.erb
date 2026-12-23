@@ -1,0 +1,10 @@
+<% content_for :title, "Search" %>
+<div class="page-title"><h1>Search</h1></div>
+<%= form_with url: search_path, method: :get, class: "searchbox" do %><%= icon :search, size: 18 %><%= search_field_tag :q, @q, placeholder: "e.g. fever, tantrums, iron-rich foods", autofocus: true, "aria-label": "Search" %><% end %>
+<% if @q.length < 2 %><p class="muted" style="margin-top:14px">Type at least 2 letters to search articles, recipes and FAQs.</p>
+<% elsif @articles.empty? && @recipes.empty? && @faqs.empty? %><div style="margin-top:14px"><%= render "shared/empty", emoji: "🔍", title: "No results for “#{@q}”", text: "Try a simpler word, or ask the expert in chat." %></div>
+<% else %>
+  <% if @articles.any? %><section class="section"><h2>Guides</h2><div class="list cols"><% @articles.each do |a| %><%= render "shared/article_card", article: a %><% end %></div></section><% end %>
+  <% if @recipes.any? %><section class="section"><h2>Recipes</h2><div class="list cols"><% @recipes.each do |r| %><%= link_to recipe_path(r), class: "card card-link row"%><span style="font-size:1.8rem"><%= r.emoji %></span><div><b><%= r.title %></b><br><span class="small muted"><%= r.age_range_label %> · <%= r.meal %></span></div><% end %></div></section><% end %>
+  <% if @faqs.any? %><section class="section"><h2>FAQs</h2><% @faqs.each do |f| %><details class="card"><summary><b><%= f.question %></b></summary><p><%= f.answer %></p></details><% end %></section><% end %>
+<% end %>

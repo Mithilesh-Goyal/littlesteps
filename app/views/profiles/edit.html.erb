@@ -1,0 +1,10 @@
+<%= link_to profile_path, class: "back" do %><%= icon :back, size: 18 %> Profile<% end %>
+<h1>Edit profile</h1>
+<div class="card"><%= form_with model: current_user, url: profile_path, method: :patch, html: { multipart: true } do |f| %>
+  <% if current_user.errors.any? %><div class="errors"><%= current_user.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :name %><%= f.text_field :name, required: true %></div>
+  <div class="form-grid two"><div class="field"><%= f.label :phone, "Mobile number" %><%= f.telephone_field :phone %></div><div class="field"><%= f.label :city %><%= f.text_field :city %></div></div>
+  <div class="form-grid two"><div class="field"><%= f.label :relation, "I am the child's" %><%= f.select :relation, %w[Mother Father Guardian Grandparent Other], include_blank: true %></div><div class="field"><%= f.label :locale, "Language" %><%= f.select :locale, [["English", "en"], ["हिन्दी", "hi"]] %></div></div>
+  <div class="field"><%= f.label :avatar, "Photo" %><%= f.file_field :avatar, accept: "image/png,image/jpeg,image/webp" %></div>
+  <%= f.submit "Save", class: "btn btn-block" %><% end %></div>
+<p class="small muted" style="margin-top:10px">To change your email or password use <%= link_to "password reset", new_user_password_path %>.</p>

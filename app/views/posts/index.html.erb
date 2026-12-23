@@ -1,0 +1,5 @@
+<% content_for :title, "Community" %>
+<div class="page-title"><h1>👥 Community</h1><%= link_to "New post", new_post_path, class: "btn btn-sm" %></div>
+<p class="muted small">A moderated space for parents. Don't share your child's full name, photos or medical reports here — use private chat for that. Posts are not medical advice.</p>
+<% if @mine_pending.any? %><div class="warn-box" style="margin:10px 0"><%= pluralize(@mine_pending.size, "post") %> awaiting moderator approval.</div><% end %>
+<% if @posts.empty? %><%= render "shared/empty", emoji: "💬", title: "Be the first to start a discussion" %><% else %><div class="list"><% @posts.each do |p| %><%= link_to post_path(p), class: "card card-link" do %><b><%= p.title %></b><p class="muted small" style="margin:4px 0 0"><%= truncate(p.body, length: 110) %></p><p class="small muted" style="margin:6px 0 0">by <%= p.user.name.split.first %> · <%= time_ago_in_words(p.created_at) %> ago · <%= p.comments.visible.count %> replies</p><% end %><% end %></div><% end %>

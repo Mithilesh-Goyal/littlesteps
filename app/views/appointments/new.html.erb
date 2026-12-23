@@ -1,0 +1,9 @@
+<%= link_to appointments_path, class: "back" do %><%= icon :back, size: 18 %> Appointments<% end %>
+<h1>Book an appointment</h1><p class="muted">Request a time. The expert will confirm and you'll get a notification. Appointments are for non-emergency guidance.</p>
+<div class="card"><%= form_with model: @appointment, url: appointments_path do |f| %>
+  <% if @appointment.errors.any? %><div class="errors"><%= @appointment.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :child_id, "For which child?" %><%= f.collection_select :child_id, current_user.children, :id, :name, { include_blank: "Not specific" } %></div>
+  <div class="field"><%= f.label :scheduled_at, "Preferred date & time" %><%= f.datetime_local_field :scheduled_at, value: @appointment.scheduled_at&.strftime("%Y-%m-%dT%H:%M"), min: Time.current.strftime("%Y-%m-%dT%H:%M"), required: true %></div>
+  <div class="field"><%= f.label :mode, "Format" %><%= f.select :mode, [["Chat session", "chat"], ["Video call (coming soon — saved as a request)", "video"]] %></div>
+  <div class="field"><%= f.label :notes, "What would you like to discuss?" %><%= f.text_area :notes, rows: 3 %></div>
+  <%= f.submit "Request appointment", class: "btn btn-block" %><% end %></div>

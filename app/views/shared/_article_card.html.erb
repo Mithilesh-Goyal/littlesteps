@@ -1,0 +1,5 @@
+<% icons = { "video" => "▶️", "food_chart" => "🥗", "health_guide" => "🩺", "pdf" => "📄", "infographic" => "🖼️", "course" => "🎓" } %>
+<%= link_to article_path(article), class: "acard k-#{article.kind}" do %>
+  <div class="thumb" <% if article.cover.attached? %>style="background-image:url('<%= rails_blob_path(article.cover) %>')"<% end %>><%= article.cover.attached? ? "" : (icons[article.kind] || article.category&.icon || "📖") %></div>
+  <div class="body"><span class="pill pill-mint"><%= article.kind_label %></span> <span class="small muted"><%= article.age_range_label %></span><h3><%= article.title %></h3><% if article.summary.present? %><p><%= truncate(article.summary, length: 90) %></p><% end %></div>
+<% end %>

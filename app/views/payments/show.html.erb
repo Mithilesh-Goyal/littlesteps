@@ -1,0 +1,11 @@
+<% content_for :title, "Invoice #{@payment.invoice_number}" %>
+<div class="row between"><h1 style="margin:0">Invoice</h1><div class="right"><b><%= @payment.invoice_number %></b><br><span class="small muted"><%= short_date(@payment.paid_at) %></span></div></div>
+<hr class="divider">
+<div class="row between" style="align-items:flex-start"><div><b><%= setting("business_name") %></b><br><span class="small muted"><%= setting("business_address") %><% if setting("gstin").present? %><br>GSTIN: <%= setting("gstin") %><% end %></span></div><div class="right"><b>Billed to</b><br><span class="small"><%= @payment.buyer_name %><br><%= @payment.buyer_email %> <%= @payment.buyer_phone %></span></div></div>
+<table class="t" style="width:100%;margin-top:18px"><thead><tr><th>Description</th><th class="right">Amount</th></tr></thead><tbody>
+<tr><td><%= @payment.package.name %> — <%= @payment.package.validity_days %> days chat consultation</td><td class="right"><%= rupees(@payment.package.price_paise) %></td></tr>
+<% if @payment.discount_paise.positive? %><tr><td>Discount (<%= @payment.coupon&.code %>)</td><td class="right">−<%= rupees(@payment.discount_paise) %></td></tr><% end %>
+<tr><td><b>Total paid</b></td><td class="right"><b><%= rupees(@payment.amount_paise) %></b></td></tr>
+<% if @payment.status == "refunded" %><tr><td>Refunded on <%= short_date(@payment.refunded_at) %></td><td class="right">−<%= rupees(@payment.refunded_paise) %></td></tr><% end %></tbody></table>
+<p class="small muted" style="margin-top:14px">Payment ID: <%= @payment.razorpay_payment_id || "n/a (coupon)" %> · Method: <%= @payment.method || "—" %></p>
+<p class="small muted">This is a computer-generated invoice. Prices are inclusive of applicable taxes.</p>

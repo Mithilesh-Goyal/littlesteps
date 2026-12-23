@@ -1,0 +1,31 @@
+<%# Shared by parent and admin. `role` is the viewer's role (parent|admin). %>
+<% open = consultation.open? %>
+<div class="chat" data-viewer="<%= role %>">
+<div class="chat-shell" data-controller="chat" data-chat-id-value="<%= consultation.id %>" data-chat-viewer-value="<%= role %>" data-chat-open-value="<%= open %>" data-chat-read-url-value="<%= read_url %>" data-chat-submit-url-value="<%= submit_url %>">
+  <%= turbo_stream_from consultation %>
+  <div class="chat-head">
+    <% other = role == "parent" ? nil : consultation.user %>
+    <% if role == "parent" %><span class="avatar avatar-emoji" style="width:42px;height:42px;font-size:1.3rem;background:var(--mint-100)">👩‍⚕️</span><div class="grow"><b><%= setting("expert_name") %></b><div class="small muted"><i class="status-dot" data-chat-target="online"></i><span>offline</span> · <span data-chat-target="typing"></span></div></div>
+    <% else %><span class="avatar avatar-emoji" style="width:42px;height:42px;font-size:1.3rem"><%= consultation.child&.avatar_emoji || "🙂" %></span><div class="grow"><b><%= consultation.user.name %></b><div class="small muted"><i class="status-dot <%= 'on' if consultation.user.online? %>" data-chat-target="online"></i><span><%= consultation.user.online? ? "online" : "offline" %></span> · <span data-chat-target="typing"></span></div></div><% end %>
+    <%= render "chats/status", consultation: consultation %>
+  </div>
+  <%= form_with url: request.path, method: :get, class: "row no-print", style: "padding:6px 12px;background:var(--paper);border-bottom:1px solid var(--line)" do %><%= search_field_tag :q, q, placeholder: "Search this conversation", style: "min-height:34px;padding:6px 12px", "aria-label": "Search messages" %><% if q.present? %><%= link_to "Clear", request.path, class: "small" %><% end %><% end %>
+  <div class="messages" id="messages" data-chat-target="list">
+    <% if messages.empty? %><div class="msg" data-role="system"><%= q.present? ? "No messages match “#{q}”." : "No messages yet." %></div><% end %>
+    <% last_day = nil %>
+    <% messages.each do |m| %><% if last_day != m.created_at.to_date %><% last_day = m.created_at.to_date %><div class="day-sep"><%= day_label(m.created_at) %></div><% end %><%= render "messages/message", message: m %><% end %>
+  </div>
+  <% if open %>
+    <div class="attach-preview hidden" data-chat-target="preview"><%= icon :clip, size: 16 %><span class="grow" data-chat-target="previewName"></span><button type="button" class="link-btn" data-action="chat#clearFile">Remove</button></div>
+    <form class="composer" data-chat-target="form" data-action="submit->chat#submit" autocomplete="off">
+      <input type="file" class="hidden" data-chat-target="file" data-action="change->chat#picked" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.doc,.docx,.txt">
+      <button type="button" class="icon-btn" data-action="chat#pick" aria-label="Attach photo or document"><%= icon :clip, size: 20 %></button>
+      <textarea data-chat-target="input" rows="1" maxlength="4000" placeholder="Type a message" aria-label="Message" data-action="input->chat#typing keydown->chat#keydown"></textarea>
+      <button type="button" class="icon-btn" data-chat-target="mic" data-action="chat#toggleRecord" aria-label="Record voice message"><%= icon :mic, size: 20 %></button>
+      <button type="submit" class="icon-btn send" data-chat-target="send" aria-label="Send"><%= icon :send, size: 20 %></button>
+    </form>
+  <% else %>
+    <div class="closed-bar"><b>This consultation is <%= consultation.effective_status %>.</b> You can read the history<%= role == "parent" ? ", or start a new consultation." : "." %><% if role == "parent" %> <%= link_to "See plans", packages_path %><% end %></div>
+  <% end %>
+</div>
+</div>

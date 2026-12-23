@@ -1,0 +1,8 @@
+<% content_for :title, @quiz.title %>
+<%= link_to quizzes_path, class: "back" do %><%= icon :back, size: 18 %> Quizzes<% end %>
+<h1><%= @quiz.title %></h1>
+<%= form_with url: submit_quiz_path(@quiz), method: :post do %>
+  <% @quiz.questions.each_with_index do |q, i| %><fieldset class="card" style="margin-bottom:12px;border:1px solid var(--line)"><legend class="label" style="padding:0 6px">Question <%= i + 1 %></legend><p><b><%= q["q"] %></b></p>
+    <% q["options"].each_with_index do |o, j| %><label class="check" style="padding:6px 0"><input type="radio" name="answers[<%= i %>]" value="<%= j %>" required> <span><%= o %></span></label><% end %></fieldset><% end %>
+  <%= submit_tag "See my score", class: "btn btn-block" %>
+<% end %>

@@ -1,0 +1,8 @@
+<% content_for :title, "Milestones" %>
+<%= link_to child_path(@child), class: "back" do %><%= icon :back, size: 18 %> <%= @child.name %><% end %>
+<h1>🎯 Milestone tracker</h1>
+<p class="muted">Every child develops at their own pace. These are typical ages — if you're worried, talk to your paediatrician. See <%= link_to "development & delay awareness", explore_category_path("developmental-delay") %>.</p>
+<% if @upcoming.any? %><div class="card" style="background:var(--lav-50);margin-bottom:14px"><h3>📅 Milestone calendar — coming up</h3><ul style="margin:6px 0 0;padding-left:1.1em"><% @upcoming.each do |m| %><li><b>~<%= m.age_months %> months:</b> <%= m.title %></li><% end %></ul></div><% end %>
+<% @by_age.sort.reverse_each do |age, list| %><section class="section"><h2><%= age %> months</h2><div class="card"><ul class="timeline"><% list.each do |m| %><% cm = @achieved[m.id] %><li><span class="tick <%= 'done' if cm %>"><%= "✓" if cm %></span><div class="grow"><b><%= m.title %></b><div class="small muted"><%= m.area.capitalize %><%= " · achieved #{short_date(cm.achieved_on)}" if cm %></div></div>
+  <% if cm %><%= button_to "Undo", child_milestone_path(@child, cm), method: :delete, class: "link-btn" %><% else %><%= button_to "Achieved", child_milestones_path(@child), params: { milestone_id: m.id }, class: "btn btn-sm btn-soft" %><% end %></li><% end %></ul></div></section><% end %>
+<% if @by_age.empty? %><%= render "shared/empty", emoji: "🎯", title: "No milestones loaded" %><% end %>

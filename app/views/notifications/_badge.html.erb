@@ -1,0 +1,2 @@
+<% n = user.notifications.unread.count %>
+<span id="notif_badge"><%= link_to notifications_path, class: "icon-btn", "aria-label": "Notifications (#{n} unread)" do %><%= icon :bell, size: 20 %><% if n.positive? %><span class="dot-badge"><%= n > 9 ? "9+" : n %></span><% end %><% end %></span>

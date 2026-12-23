@@ -1,0 +1,5 @@
+<% content_for :title, "Chat with expert" %>
+<div class="page-title"><h1>💬 Chat with expert</h1><%= link_to "New plan", packages_path, class: "btn btn-sm btn-soft" %></div>
+<div class="list"><% @consultations.each do |c| %><%= link_to chat_path(c), class: "chat-list-item" do %><%= c.child ? child_avatar(c.child, size: 48) : tag.span("💬", class: "avatar avatar-emoji", style: "width:48px;height:48px") %>
+  <div class="grow"><b><%= c.package.name %></b><div class="small muted"><%= c.child&.name %> · <%= c.open? ? "#{c.days_left} day#{'s' unless c.days_left == 1} left" : c.effective_status.capitalize %></div><div class="small muted"><%= truncate(c.last_human_message&.body.to_s.presence || "No messages yet", length: 50) %></div></div>
+  <% u = c.unread_count_for(current_user) %><% if u.positive? %><span class="unread-dot"><%= u %></span><% end %><%= status_pill c.effective_status %><% end %><% end %></div>

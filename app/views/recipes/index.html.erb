@@ -1,0 +1,7 @@
+<% content_for :title, "Recipes" %>
+<div class="page-title"><h1>🥗 Recipes & food ideas</h1></div>
+<div class="chips"><%= link_to "All meals", recipes_path(for_age: params[:for_age]), class: "chip #{'on' unless params[:meal]}" %><% Recipe::MEALS.each do |m| %><%= link_to m.capitalize, recipes_path(meal: m, for_age: params[:for_age]), class: "chip #{'on' if params[:meal] == m}" %><% end %></div>
+<% if current_child %><div class="chips"><%= link_to "All ages", recipes_path(meal: params[:meal]), class: "chip #{'on' unless params[:for_age]}" %><%= link_to "For #{current_child.name}", recipes_path(meal: params[:meal], for_age: 1), class: "chip #{'on' if params[:for_age]}" %></div><% end %>
+<% if @recipes.empty? %><%= render "shared/empty", emoji: "🍽️", title: "No recipes match", text: "Try another meal or age filter." %><% else %>
+<div class="list cols"><% @recipes.each do |r| %><%= link_to recipe_path(r), class: "acard" do %><div class="thumb"><%= r.photo.attached? ? image_tag(r.photo) : r.emoji %></div><div class="body"><span class="pill pill-mint"><%= r.meal %></span><% if r.nutrient_focus.present? %> <span class="pill pill-warn"><%= r.nutrient_focus %></span><% end %><h3><%= r.title %></h3><p><%= r.age_range_label %><%= " · #{r.prep_minutes} min" if r.prep_minutes %></p></div><% end %><% end %></div><% end %>
+<div style="margin-top:16px"><%= render "shared/disclaimer" %></div>

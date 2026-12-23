@@ -1,0 +1,19 @@
+<% content_for :title, @article.title %>
+<%= link_to (@article.category ? explore_category_path(@article.category.slug) : library_path), class: "back" do %><%= icon :back, size: 18 %> <%= @article.category&.name || "Library" %><% end %>
+<% if @article.cover.attached? %><%= image_tag @article.cover, class: "cover", alt: "" %><% end %>
+<div class="row row-wrap"><span class="pill pill-mint"><%= @article.kind_label %></span><span class="pill pill-lav"><%= @article.age_range_label %></span></div>
+<h1 style="margin-top:8px"><%= @article.title %></h1>
+<% if @article.summary.present? %><p class="muted" style="font-size:1.05rem"><%= @article.summary %></p><% end %>
+<div class="row" style="margin:10px 0 16px">
+  <% if @bookmarked %><%= button_to article_bookmark_path(@article), method: :delete, class: "btn btn-soft btn-sm" do %><%= icon :bookmark, size: 16 %> Saved<% end %>
+  <% else %><%= button_to article_bookmark_path(@article), method: :post, class: "btn btn-ghost btn-sm" do %><%= icon :bookmark, size: 16 %> Save<% end %><% end %>
+  <a href="#" class="btn btn-ghost btn-sm" data-controller="share" data-action="share#share" data-share-title-value="<%= @article.title %>" data-share-text-value="<%= @article.summary.to_s.truncate(120) %>" data-share-url-value="<%= article_url(@article) %>"><%= icon :share, size: 16 %> Share</a>
+</div>
+<% if @article.video_embed_url %><div class="video"><iframe src="<%= @article.video_embed_url %>" title="<%= @article.title %>" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+<% elsif @article.video_url.present? %><div class="video"><video src="<%= @article.video_url %>" controls preload="metadata"></video></div><% end %>
+<% if @article.file.attached? %><div class="card row" style="margin-bottom:14px"><span style="font-size:1.8rem">📄</span><div class="grow"><b>Download</b><div class="small muted"><%= @article.file.filename %> · <%= number_to_human_size @article.file.byte_size %></div></div><%= link_to "Download", rails_blob_path(@article.file, disposition: "attachment"), class: "btn btn-sm" %></div><% end %>
+<div class="article-body"><%= render_body(@article.body) %></div>
+<% if @article.category&.group_key == "health" || @article.kind == "health_guide" %><div class="emergency" style="margin-top:18px"><b>⚠️ This is not a diagnosis.</b> If your child seems very unwell, call a doctor. <%= link_to "Emergency signs", emergency_path %></div><% end %>
+<div class="card" style="margin-top:18px;background:var(--mint-50)"><b>Have a question about your child?</b><p class="small muted" style="margin:4px 0 10px">Ask the expert privately.</p><%= link_to "Chat with the expert", chats_path, class: "btn btn-sm" %></div>
+<div style="margin-top:14px"><%= render "shared/disclaimer" %></div>
+<% if @related.any? %><section class="section"><h2>Related</h2><div class="list cols"><% @related.each do |a| %><%= render "shared/article_card", article: a %><% end %></div></section><% end %>

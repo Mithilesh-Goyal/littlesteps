@@ -1,0 +1,15 @@
+<% titles = { "food" => ["🍽️", "Food log", "What did they eat?"], "sleep" => ["😴", "Sleep log", "Nap or night sleep"], "activity" => ["🧩", "Daily activity", "Play, tummy time, outing…"], "doctor" => ["🩺", "Doctor visits", "Visit or checkup (future dates become reminders)"] } %>
+<% content_for :title, titles[@kind][1] %>
+<%= link_to child_path(@child), class: "back" do %><%= icon :back, size: 18 %> <%= @child.name %><% end %>
+<h1><%= titles[@kind][0] %> <%= titles[@kind][1] %></h1>
+<div class="tabs" style="margin-bottom:14px"><% titles.each do |k, v| %><%= link_to v[1], child_logs_path(@child, kind: k), class: ("on" if k == @kind) %><% end %></div>
+<% if @sleep_week %><div class="card soft" style="margin-bottom:12px">Last 7 days: <b><%= @sleep_week.round(1) %> hours</b> logged (<%= (@sleep_week / 7).round(1) %> h/day). See the <%= link_to "sleep guide", plans_child_path(@child) %>.</div><% end %>
+<div class="card"><%= form_with model: [@child, @log], url: child_logs_path(@child) do |f| %>
+  <% if @log.errors.any? %><div class="errors"><%= @log.errors.full_messages.to_sentence %></div><% end %>
+  <%= f.hidden_field :kind, value: @kind %>
+  <div class="field"><%= f.label :title, titles[@kind][2] %><%= f.text_field :title, required: true, maxlength: 120 %></div>
+  <div class="form-grid two"><div class="field"><%= f.label :logged_at, "When" %><%= f.datetime_local_field :logged_at, value: (@log.logged_at || Time.current).strftime("%Y-%m-%dT%H:%M"), required: true %></div>
+  <% if %w[sleep activity].include?(@kind) %><div class="field"><%= f.label :minutes, "Duration (minutes)" %><%= f.number_field :minutes, min: 1, max: 1439 %></div><% end %></div>
+  <div class="field"><%= f.label :notes, "Notes (optional)" %><%= f.text_area :notes, rows: 2 %></div>
+  <%= f.submit "Save", class: "btn btn-block" %><% end %></div>
+<section class="section"><% if @logs.empty? %><%= render "shared/empty", emoji: titles[@kind][0], title: "No entries yet" %><% else %><div class="card"><ul class="timeline"><% @logs.each do |l| %><li><div class="grow"><b><%= l.title %></b><div class="small muted"><%= l.logged_at.strftime("%d %b %Y, %I:%M %p") %><%= " · #{l.minutes} min" if l.minutes %><%= " · upcoming" if l.future? %></div><% if l.notes.present? %><div class="small"><%= l.notes %></div><% end %></div><%= button_to "✕", child_log_path(@child, l), method: :delete, class: "link-btn", "aria-label": "Delete entry", form: { data: { turbo_confirm: "Delete this entry?" } } %></li><% end %></ul></div><% end %></section>

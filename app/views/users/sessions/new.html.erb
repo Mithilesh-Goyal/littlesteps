@@ -1,0 +1,22 @@
+<% content_for :title, (@portal == "admin" ? "Admin sign in" : "Log in") %>
+<div class="auth-wrap"><div class="auth-card <%= 'admin' if @portal == 'admin' %>">
+  <h1><%= @portal == "admin" ? "Admin sign in 🔐" : "Welcome back 👋" %></h1>
+  <p class="muted"><%= @portal == "admin" ? "Restricted area for the main expert and staff." : "Log in with your email or mobile number." %></p>
+  <% if alert.present? && !flash[:alert] %><div class="errors"><%= alert %></div><% end %>
+  <%= form_for(resource, as: resource_name, url: user_session_path, html: { novalidate: false }) do |f| %>
+    <%= hidden_field_tag :portal, @portal if @portal %>
+    <div class="field"><%= f.label :login, "Email or mobile number" %><%= f.text_field :login, autofocus: true, autocomplete: "username", required: true, placeholder: "you@example.com or 98765 43210" %></div>
+    <div class="field"><%= f.label :password %><%= f.password_field :password, autocomplete: "current-password", required: true %></div>
+    <label class="check field"><%= f.check_box :remember_me %> Keep me signed in</label>
+    <%= f.submit "Log in", class: "btn btn-block" %>
+  <% end %>
+  <p class="center small" style="margin-top:12px"><%= link_to "Forgot password?", new_user_password_path %></p>
+  <% if @portal != "admin" %>
+    <% if Devise.omniauth_configs.key?(:google_oauth2) %>
+      <div class="divider-or">or</div>
+      <%= button_to "Continue with Google", user_google_oauth2_omniauth_authorize_path, method: :post, class: "btn btn-ghost btn-block", data: { turbo: false } %>
+    <% end %>
+    <div class="divider-or">New here?</div>
+    <%= link_to "Create a free account", new_user_registration_path, class: "btn btn-soft btn-block" %>
+  <% end %>
+</div></div>

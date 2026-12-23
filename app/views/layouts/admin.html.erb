@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title><%= content_for(:title).presence || "Admin" %> · LittleSteps Admin</title><meta name="robots" content="noindex">
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3bb5a3">
+  <%= csrf_meta_tags %><%= csp_meta_tag %>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body data-controller="menu">
+<div class="admin">
+  <aside class="a-side" data-menu-target="panel">
+    <%= link_to admin_root_path, class: "brand" do %><span class="brand-mark">🌱</span> LittleSteps <small style="opacity:.6;font-weight:600">Admin</small><% end %>
+    <% items = [
+      ["Overview", [["Dashboard", admin_root_path, :grid, %r{\A/admin/?\z}], ["Reports & analytics", admin_reports_path, :chart, %r{/admin/reports}]]],
+      ["People", [["Parents", admin_users_path, :users, %r{/admin/users}], ["Child profiles", admin_children_path, :baby, %r{/admin/children}], ["Reviews & feedback", admin_reviews_path, :star, %r{/admin/reviews}], ["Community", admin_posts_path, :users, %r{/admin/community}]]],
+      ["Consultations", [["Chat management", admin_chats_path, :chat, %r{/admin/chats}], ["Subscriptions", admin_consultations_path, :clock, %r{/admin/subscriptions}], ["Appointments", admin_appointments_path, :calendar, %r{/admin/appointments}], ["Payments & refunds", admin_payments_path, :wallet, %r{/admin/payments}], ["Packages & pricing", admin_packages_path, :gift, %r{/admin/packages}], ["Coupons", admin_coupons_path, :gift, %r{/admin/coupons}]]],
+      ["Content", [["Categories", admin_categories_path, :grid, %r{/admin/categories}], ["Articles & videos", admin_articles_path, :book, %r{/admin/articles}], ["Food & recipes", admin_recipes_path, :book, %r{/admin/recipes}], ["Daily tips", admin_daily_tips_path, :bell, %r{/admin/tips}], ["Milestones", admin_milestones_path, :baby, %r{/admin/milestones}], ["FAQs", admin_faqs_path, :book, %r{/admin/faqs}]]],
+      ["System", [["Notifications", admin_notifications_path, :bell, %r{/admin/notifications}], ["Settings", admin_settings_path, :settings, %r{/admin/settings}]]]
+    ] %>
+    <% items.each do |group, links| %>
+      <h4><%= group %></h4>
+      <% links.each do |label, path, ic, match| %>
+        <%= link_to path, class: ["a-link", ("on" if request.path.match?(match))].compact.join(" ") do %><%= icon ic, size: 18 %> <%= label %><% if label == "Chat management" && unread_chat_count.positive? %><span class="nav-badge"><%= unread_chat_count %></span><% end %><% end %>
+      <% end %>
+    <% end %>
+    <h4>Account</h4>
+    <%= button_to destroy_user_session_path, method: :delete, class: "a-link", style: "width:100%;background:none;border:0;cursor:pointer;font:inherit" do %><%= icon :logout, size: 18 %> Sign out<% end %>
+  </aside>
+  <div class="a-scrim hidden" data-menu-target="scrim" data-action="click->menu#close"></div>
+  <div class="a-main">
+    <header class="a-top">
+      <button class="icon-btn a-menu-btn" data-action="menu#toggle" aria-label="Menu"><%= icon :menu %></button>
+      <strong class="grow"><%= content_for(:heading).presence || content_for(:title) %></strong>
+      <%= render "notifications/badge", user: current_user %>
+      <span class="pill pill-lav"><%= current_user.name %></span>
+    </header>
+    <%= render "shared/flash" %>
+    <main class="a-content"><%= yield %></main>
+  </div>
+</div>
+<div id="toasts"></div>
+<%= turbo_stream_from current_user, :notifications %>
+</body>
+</html>

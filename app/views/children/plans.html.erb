@@ -1,0 +1,9 @@
+<% content_for :title, "Weekly plan" %>
+<%= link_to child_path(@child), class: "back" do %><%= icon :back, size: 18 %> <%= @child.name %><% end %>
+<h1>🗓️ Weekly plan for <%= @child.name %></h1><p class="muted"><%= AgeGroup.label(@child.age_group) %> · a gentle guide, not a strict schedule.</p>
+<div class="card" style="background:var(--lav-50)"><h3>😴 Sleep routine planner</h3><p style="margin:0">Total sleep for this age is commonly <b><%= @plan[:sleep][:hours] %></b> per 24 hours. <%= @plan[:sleep][:tip] %></p><p class="small muted" style="margin:6px 0 0">General paediatric guideline; every child differs. Ask your doctor if sleep worries you.</p></div>
+<% unless @plan[:solids_started] %><div class="warn-box" style="margin-top:12px">Under 6 months: breast milk (or doctor-advised formula) only. Start solids around 6 months, when your baby can sit with support and shows interest in food.</div><% end %>
+<div class="list cols" style="margin-top:14px"><% @plan[:days].each do |d| %><div class="day-card"><h3><%= d[:day] %> <small class="muted">· <%= d[:theme] %></small></h3>
+  <% d[:meals].each do |k, v| %><div class="meal"><b><%= k %></b><span><%= v %></span></div><% end %>
+  <div class="meal"><b>Activity</b><span><%= d[:activity] %></span></div></div><% end %></div>
+<p class="center" style="margin-top:14px"><%= link_to "Browse food charts", explore_category_path("food-charts"), class: "btn btn-soft" %> <%= link_to "Recipes for #{@child.name}", recipes_path(for_age: 1), class: "btn btn-ghost" %></p>

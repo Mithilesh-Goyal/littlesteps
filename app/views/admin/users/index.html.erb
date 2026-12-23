@@ -1,0 +1,7 @@
+<% content_for :title, "Parents" %>
+<div class="toolbar"><%= form_with url: admin_users_path, method: :get do %><%= search_field_tag :q, params[:q], placeholder: "Search name, email, mobile" %><%= submit_tag "Search", class: "btn btn-sm" %><% end %>
+  <%= link_to "All", admin_users_path, class: "chip #{'on' unless params[:status]}" %><%= link_to "Blocked", admin_users_path(status: "blocked"), class: "chip #{'on' if params[:status] == 'blocked'}" %><%= link_to "Deletion requests", admin_users_path(status: "deletion"), class: "chip #{'on' if params[:status] == 'deletion'}" %></div>
+<div class="table-wrap"><table class="t"><thead><tr><th>Name</th><th>Contact</th><th>Children</th><th>Joined</th><th>Last seen</th><th>Status</th></tr></thead><tbody>
+<% @users.each do |u| %><tr><td><%= link_to u.name, admin_user_path(u) %></td><td><%= u.display_contact %></td><td><%= u.children.size %></td><td><%= short_date(u.created_at) %></td><td><%= u.last_seen_at ? "#{time_ago_in_words(u.last_seen_at)} ago" : "—" %></td><td><%= status_pill(u.anonymized_at ? "erased" : (u.active? ? "active" : "blocked")) %><%= " 🗑️" if u.deletion_requested_at %></td></tr><% end %>
+<% if @users.empty? %><tr><td colspan="6" class="muted">No parents found.</td></tr><% end %></tbody></table></div>
+<%= render "shared/pagination", page: @page %>

@@ -1,0 +1,30 @@
+<section class="land-hero">
+  <div>
+    <span class="pill pill-lav">Trusted parenting guidance 🇮🇳</span>
+    <h1 style="margin-top:12px">Raise happy, healthy children — with an expert by your side.</h1>
+    <p class="muted" style="font-size:1.1rem">Age-wise food charts, health guides, behaviour tips and a private chat with a child-care expert, in English and Hindi.</p>
+    <div class="row row-wrap" style="margin:18px 0"><%= link_to "Get started free", new_user_registration_path, class: "btn" %><%= link_to "I have an account", new_user_session_path, class: "btn btn-ghost" %></div>
+    <p class="small muted">🔒 Private by design · 🩺 Never replaces your doctor</p>
+  </div>
+  <div class="land-art" aria-hidden="true">👶</div>
+</section>
+<section class="land-sec">
+  <h2 class="center">Everything for the first 5 years and beyond</h2>
+  <div class="feat-grid">
+    <div class="feat"><div class="e">🥣</div><h3>Food & nutrition</h3><p class="muted">Age-wise charts, recipes, iron- and calcium-rich ideas, and picky-eater help.</p></div>
+    <div class="feat"><div class="e">📈</div><h3>Growth tracker</h3><p class="muted">Track weight, height, milestones, sleep and vaccinations for every child.</p></div>
+    <div class="feat"><div class="e">💬</div><h3>Chat with an expert</h3><p class="muted">Private, real-time chat. Share photos, reports and voice notes securely.</p></div>
+    <div class="feat"><div class="e">🧸</div><h3>Behaviour & learning</h3><p class="muted">Tantrums, screen time, sibling fights, school readiness — calmly explained.</p></div>
+    <div class="feat"><div class="e">🩺</div><h3>Health guides</h3><p class="muted">What to do at home, what to avoid, when to see a doctor, and emergency signs.</p></div>
+    <div class="feat"><div class="e">⏰</div><h3>Smart reminders</h3><p class="muted">Vaccination dates, follow-ups, milestones and daily tips.</p></div>
+  </div>
+</section>
+<% if @packages.any? %>
+<section class="land-sec"><h2 class="center">Simple consultation plans</h2>
+  <div class="plans" style="margin-top:16px">
+    <% @packages.each do |p| %><div class="plan <%= 'hl' if p.highlighted? %>"><% if p.highlighted? %><span class="ribbon">Most popular</span><% end %><h3><%= p.name %></h3><div class="price"><%= rupees(p.price_paise) %></div><div class="muted small"><%= p.validity_days %> days of private chat</div><ul><% p.feature_list.each do |f| %><li><%= f %></li><% end %></ul><%= link_to "Get started", new_user_registration_path, class: "btn btn-block" %></div><% end %>
+  </div></section>
+<% end %>
+<% if @reviews.any? %>
+<section class="land-sec"><h2 class="center">Parents say</h2><div class="feat-grid"><% @reviews.each do |r| %><div class="feat"><span class="stars"><% 5.times do |i| %><span class="<%= 'on' if i < r.rating %>">★</span><% end %></span><p><%= r.comment %></p><b class="small"><%= r.user.name.split.first %></b></div><% end %></div></section>
+<% end %>

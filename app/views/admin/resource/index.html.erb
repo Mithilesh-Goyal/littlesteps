@@ -1,0 +1,11 @@
+<% content_for :title, title %>
+<div class="row between row-wrap" style="margin-bottom:6px"><h1 style="margin:0"><%= title %></h1><%= link_to "➕ Add new", url_for(action: :new, only_path: true, kind: (params[:filter] if controller_name == "articles")), class: "btn btn-sm" %></div>
+<% if intro %><p class="muted"><%= intro %></p><% end %>
+<div class="toolbar">
+  <% if filter_values %><%= link_to "All", list_path, class: "chip #{'on' unless params[:filter]}" %><% filter_values.each do |v| %><%= link_to v.humanize, list_path + "?filter=#{v}", class: "chip #{'on' if params[:filter] == v}" %><% end %><% end %>
+  <% if params[:q] || controller.class.search_columns.present? %><%= form_with url: list_path, method: :get do %><%= hidden_field_tag :filter, params[:filter] if params[:filter] %><%= search_field_tag :q, params[:q], placeholder: "Search" %><%= submit_tag "Search", class: "btn btn-sm" %><% end %><% end %>
+</div>
+<div class="table-wrap"><table class="t"><thead><tr><% columns.each do |h, _| %><th><%= h %></th><% end %><th></th></tr></thead><tbody>
+<% @records.each do |r| %><tr><% columns.each_with_index do |(_, fn), i| %><td><% v = fn.call(r) %><% if %w[Status Active Published].include?(columns[i][0]) %><%= status_pill v %><% else %><%= v %><% end %></td><% end %><td class="right" style="white-space:nowrap"><%= link_to "Edit", url_for(action: :edit, id: r.id, only_path: true), class: "btn btn-ghost btn-sm" %> <%= button_to "Delete", url_for(action: :destroy, id: r.id, only_path: true), method: :delete, class: "btn btn-sm btn-danger", form: { style: "display:inline", data: { turbo_confirm: "Delete this item?" } } %></td></tr><% end %>
+<% if @records.empty? %><tr><td colspan="<%= columns.size + 1 %>" class="muted">Nothing here yet.</td></tr><% end %></tbody></table></div>
+<%= render "shared/pagination", page: @page %>

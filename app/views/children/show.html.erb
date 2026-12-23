@@ -1,0 +1,24 @@
+<% content_for :title, @child.name %>
+<% if @children.size > 1 || true %><div class="chips"><% @children.each do |c| %><%= button_to c.name, select_child_path(c), method: :post, class: "chip #{'on' if c.id == @child.id}" %><% end %><%= link_to "➕ Add child", new_child_path, class: "chip" %></div><% end %>
+<section class="hero" style="margin-top:6px"><div class="row"><%= child_avatar(@child, size: 72) %><div class="grow"><h1 style="margin:0"><%= @child.name %></h1><div class="sub"><%= @child.age_label %> · <%= @child.gender.capitalize %><br><%= AgeGroup.label(@child.age_group) %></div></div><%= link_to icon(:edit, size: 18), edit_child_path(@child), class: "icon-btn", "aria-label": "Edit profile" %></div></section>
+<section class="section"><div class="stat-row">
+  <div class="mini-stat"><b><%= @child.latest_growth&.weight_kg || "—" %></b><span>Weight kg</span></div>
+  <div class="mini-stat"><b><%= @child.latest_growth&.height_cm || "—" %></b><span>Height cm</span></div>
+  <div class="mini-stat"><b><%= @child.age_months %></b><span>Months old</span></div></div></section>
+<section class="section"><div class="section-head"><h2>📈 Growth</h2><%= link_to "Add / history", child_growth_records_path(@child), class: "see-all" %></div>
+  <div class="card"><%= line_chart(@records.select(&:weight_kg).map { |r| [r.measured_on, r.weight_kg.to_f] }, unit: "kg") %><% if @records.empty? %><p class="muted small">No measurements yet. <%= link_to "Add the first one", child_growth_records_path(@child) %>.</p><% end %></div></section>
+<section class="section"><h2>Track</h2><div class="cat-grid">
+  <%= link_to child_vaccinations_path(@child), class: "cat" do %><span class="e">💉</span><span>Vaccinations<% if @next_vaccine %><br><small class="muted">Next: <%= @next_vaccine.name %> · <%= @next_vaccine.due_on.strftime("%d %b") %></small><% end %></span><% end %>
+  <%= link_to child_milestones_path(@child), class: "cat" do %><span class="e">🎯</span><span>Milestones<br><small class="muted"><%= @achieved %> achieved</small></span><% end %>
+  <%= link_to child_logs_path(@child, kind: "food"), class: "cat" do %><span class="e">🍽️</span><span>Food log</span><% end %>
+  <%= link_to child_logs_path(@child, kind: "sleep"), class: "cat" do %><span class="e">😴</span><span>Sleep log</span><% end %>
+  <%= link_to child_logs_path(@child, kind: "activity"), class: "cat" do %><span class="e">🧩</span><span>Daily activity</span><% end %>
+  <%= link_to child_logs_path(@child, kind: "doctor"), class: "cat" do %><span class="e">🩺</span><span>Doctor visits</span><% end %>
+  <%= link_to plans_child_path(@child), class: "cat" do %><span class="e">🗓️</span><span>Weekly plan<br><small class="muted">Food · sleep · activity</small></span><% end %>
+  <%= link_to report_child_path(@child), class: "cat" do %><span class="e">📄</span><span>Parenting report<br><small class="muted">Print / save PDF</small></span><% end %>
+</div></section>
+<section class="section"><div class="section-head"><h2>Recent activity</h2></div>
+  <% if @recent_logs.empty? %><%= render "shared/empty", emoji: "📝", title: "Nothing logged yet", text: "Log meals, sleep and activities to spot patterns." %>
+  <% else %><div class="card"><ul class="timeline"><% @recent_logs.each do |l| %><li><span class="pill pill-mint"><%= l.kind %></span><span class="grow"><%= l.title %></span><span class="small muted"><%= l.logged_at.strftime("%d %b, %I:%M %p") %></span></li><% end %></ul></div><% end %></section>
+<% if @child.allergies.present? %><div class="warn-box" style="margin-top:14px">⚠️ Allergies: <b><%= @child.allergies %></b></div><% end %>
+<div class="row" style="margin-top:18px"><%= link_to "Book an appointment", new_appointment_path, class: "btn btn-soft" %><%= link_to "Ask the expert", chats_path, class: "btn" %></div>

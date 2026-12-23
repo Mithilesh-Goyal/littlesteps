@@ -1,0 +1,8 @@
+<% content_for :title, "Pay" %>
+<div class="card center" data-controller="razorpay" data-razorpay-key-value="<%= @razorpay_key %>" data-razorpay-order-value="<%= @payment.razorpay_order_id %>" data-razorpay-amount-value="<%= @payment.amount_paise %>" data-razorpay-name-value="<%= current_user.name %>" data-razorpay-email-value="<%= current_user.email %>" data-razorpay-phone-value="<%= current_user.phone %>" data-razorpay-description-value="<%= @payment.package.name %>" data-razorpay-verify-url-value="<%= verify_checkout_path %>" data-razorpay-fail-url-value="<%= failed_checkout_path %>">
+  <div style="font-size:3rem">🔒</div><h1>Pay <%= rupees(@payment.amount_paise) %></h1><p class="muted"><%= @payment.package.name %> for <%= @payment.child.name %></p>
+  <button class="btn btn-block" data-razorpay-target="button" data-action="razorpay#pay">Pay with UPI / Card</button>
+  <p data-razorpay-target="message" class="hint" role="status" style="margin-top:12px"></p>
+  <p class="small muted">Your chat unlocks automatically once the payment is verified. Don't close this page.</p>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>

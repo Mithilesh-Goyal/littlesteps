@@ -1,0 +1,4 @@
+<% content_for :title, "FAQs" %>
+<div class="<%= current_user&.parent? ? '' : 'land-sec' %>" style="<%= 'max-width:780px' unless current_user&.parent? %>"><h1>Frequently asked questions</h1>
+<% if @faqs.empty? %><%= render "shared/empty", emoji: "❓", title: "No FAQs yet" %><% end %>
+<div class="stack"><% @faqs.each do |f| %><details class="card"><summary style="font-weight:800;cursor:pointer"><%= f.question %></summary><p style="margin-top:10px"><%= f.answer %></p></details><% end %></div></div>

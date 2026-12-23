@@ -1,0 +1,11 @@
+<% content_for :title, "Vaccinations" %>
+<%= link_to child_path(@child), class: "back" do %><%= icon :back, size: 18 %> <%= @child.name %><% end %>
+<h1>💉 Vaccination reminders</h1>
+<div class="disclaimer" style="margin-bottom:14px"><span>ℹ️</span><span><%= VaccinationSchedule::DISCLAIMER %></span></div>
+<div class="card"><ul class="timeline"><% @vaccinations.each do |v| %><li>
+  <span class="tick <%= v.status == :given ? 'done' : (v.status == :overdue ? 'late' : '') %>"><%= v.given_on ? "✓" : "" %></span>
+  <div class="grow"><b><%= v.name %></b><div class="small muted">Due <%= short_date(v.due_on) %><%= " · given #{short_date(v.given_on)}" if v.given_on %></div></div>
+  <%= status_pill v.status.to_s %>
+  <% if v.given_on %><%= button_to "Undo", child_vaccination_path(@child, v), method: :patch, params: { vaccination: { given_on: "" } }, class: "link-btn" %>
+  <% else %><%= form_with url: child_vaccination_path(@child, v), method: :patch, class: "row" do |f| %><%= date_field_tag "vaccination[given_on]", Date.current, max: Date.current, "aria-label": "Date given", style: "width:150px;min-height:36px;padding:4px 8px" %><%= f.submit "Given ✓", class: "btn btn-sm btn-soft" %><% end %><% end %></li><% end %></ul></div>
+<div class="card" style="margin-top:14px"><h3>Add another vaccine</h3><%= form_with url: child_vaccinations_path(@child), scope: :vaccination do |f| %><div class="form-grid two"><div class="field"><%= f.label :name %><%= f.text_field :name, required: true %></div><div class="field"><%= f.label :due_on, "Due date" %><%= f.date_field :due_on, required: true %></div></div><%= f.submit "Add", class: "btn btn-sm" %><% end %></div>

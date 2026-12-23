@@ -1,0 +1,8 @@
+<%= link_to posts_path, class: "back" do %><%= icon :back, size: 18 %> Community<% end %>
+<h1>New discussion</h1>
+<%= form_with model: @post, url: posts_path do |f| %>
+  <% if @post.errors.any? %><div class="errors"><%= @post.errors.full_messages.to_sentence %></div><% end %>
+  <div class="field"><%= f.label :title %><%= f.text_field :title, required: true, maxlength: 140 %></div>
+  <div class="field"><%= f.label :body, "What would you like to share or ask?" %><%= f.text_area :body, rows: 6, required: true, maxlength: 3000 %></div>
+  <p class="hint">A moderator reviews every post before it appears.</p><%= f.submit "Submit for review", class: "btn btn-block" %>
+<% end %>

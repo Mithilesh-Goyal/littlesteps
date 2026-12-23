@@ -1,0 +1,3 @@
+<% content_for :title, "Saved" %>
+<div class="page-title"><h1>🔖 Saved guides</h1></div>
+<% if @articles.empty? %><%= render "shared/empty", emoji: "🔖", title: "No saved guides yet", text: "Tap Save on any article to keep it here." %><% else %><div class="list cols"><% @articles.each do |a| %><%= render "shared/article_card", article: a %><% end %></div><% end %>

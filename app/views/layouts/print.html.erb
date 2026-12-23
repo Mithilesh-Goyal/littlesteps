@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><title><%= content_for(:title).presence || "LittleSteps report" %></title>
+<meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3bb5a3">
+  <%= csrf_meta_tags %><%= csp_meta_tag %>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head><body style="background:#eee">
+<div class="printbar"><%= link_to "← Back", :back, class: "btn btn-ghost btn-sm" %><button class="btn btn-sm" onclick="window.print()">Print / Save as PDF</button></div>
+<div class="printpage" style="margin-top:12px"><%= yield %></div>
+</body></html>

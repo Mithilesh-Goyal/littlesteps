@@ -1,0 +1,4 @@
+<% content_for :title, "Child profiles" %>
+<div class="toolbar"><%= form_with url: admin_children_path, method: :get do %><%= search_field_tag :q, params[:q], placeholder: "Search child name" %><%= submit_tag "Search", class: "btn btn-sm" %><% end %></div>
+<div class="table-wrap"><table class="t"><thead><tr><th>Child</th><th>Age</th><th>Gender</th><th>Parent</th><th>Added</th></tr></thead><tbody><% @children.each do |c| %><tr><td><%= link_to c.name, admin_child_path(c) %></td><td><%= c.age_label %></td><td><%= c.gender %></td><td><%= link_to c.user.name, admin_user_path(c.user) %></td><td><%= short_date(c.created_at) %></td></tr><% end %><% if @children.empty? %><tr><td colspan="5" class="muted">No child profiles.</td></tr><% end %></tbody></table></div>
+<%= render "shared/pagination", page: @page %>

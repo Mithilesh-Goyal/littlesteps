@@ -1,0 +1,4 @@
+<% content_for :title, "Notifications" %>
+<% content_for :heading, "Notifications" %>
+<div class="page-title"><h1>🔔 Notifications</h1><%= button_to "Mark all read", read_all_notifications_path, class: "btn btn-ghost btn-sm" %></div>
+<% if @notifications.empty? %><%= render "shared/empty", emoji: "🔔", title: "You're all caught up" %><% else %><div class="list"><% @notifications.each do |n| %><%= link_to read_notification_path(n), data: { turbo_method: :post }, class: "notif #{n.unread? ? 'unread' : 'read'}" do %><span class="nd"></span><div class="grow"><b><%= n.title %></b><div class="small"><%= n.body %></div><div class="small muted"><%= time_ago_in_words(n.created_at) %> ago</div></div><% end %><% end %></div><%= render "shared/pagination", page: @page %><% end %>

@@ -1,0 +1,4 @@
+<% content_for :title, "Payments" %>
+<%= link_to profile_path, class: "back" do %><%= icon :back, size: 18 %> Profile<% end %>
+<h1>🧾 Plans & payments</h1>
+<% if @payments.empty? %><%= render "shared/empty", emoji: "🧾", title: "No payments yet" do %><p><%= link_to "See plans", packages_path, class: "btn btn-sm" %></p><% end %><% else %><div class="list"><% @payments.each do |p| %><div class="card row"><div class="grow"><b><%= p.package.name %></b><div class="small muted"><%= p.paid_at ? short_date(p.paid_at) : short_date(p.created_at) %> · <%= p.invoice_number || "no invoice" %></div></div><div class="right"><b><%= rupees(p.amount_paise) %></b><br><%= status_pill p.status %></div><% if %w[paid refunded].include?(p.status) %><%= link_to "Invoice", payment_path(p), class: "btn btn-ghost btn-sm" %><% end %></div><% end %></div><% end %>

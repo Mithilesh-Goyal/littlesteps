@@ -1,0 +1,10 @@
+<% content_for :title, @category.name %>
+<%= link_to explore_path, class: "back" do %><%= icon :back, size: 18 %> Explore<% end %>
+<div class="page-title"><span style="font-size:2rem"><%= @category.icon %></span><h1><%= @category.name %></h1></div>
+<p class="muted small"><%= @category.group_name %></p>
+<% if current_child %><div class="chips"><%= link_to "All ages", explore_category_path(@category.slug), class: "chip #{'on' unless params[:for_age] == '1'}" %><%= link_to "For #{current_child.name} (#{current_child.age_label})", explore_category_path(@category.slug, for_age: 1), class: "chip #{'on' if params[:for_age] == '1'}" %></div><% end %>
+<% if @articles.empty? %>
+  <%= render "shared/empty", emoji: "📭", title: "Nothing here yet", text: (params[:for_age] == "1" && @all_count > 0 ? "No guides match your child's age. Try 'All ages'." : "New guides are added regularly.") %>
+<% else %><div class="list cols" style="margin-top:12px"><% @articles.each do |a| %><%= render "shared/article_card", article: a %><% end %></div><% end %>
+<% if @category.group_key == "health" %><div style="margin-top:16px" class="emergency"><b>⚠️ Seek urgent care for emergency signs.</b> <%= link_to "See the warning-sign checklist", emergency_path %></div><% end %>
+<div style="margin-top:16px"><%= render "shared/disclaimer" %></div>

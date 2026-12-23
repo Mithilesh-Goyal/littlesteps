@@ -1,0 +1,1 @@
+<%= link_to (notification.url.presence || notifications_path), class: "toast", data: { controller: "dismiss", dismiss_after_value: 6000 } do %><b><%= notification.title %></b><span><%= truncate(notification.body.to_s, length: 100) %></span><% end %>

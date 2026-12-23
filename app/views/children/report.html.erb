@@ -1,0 +1,13 @@
+<% content_for :title, "#{@child.name} — parenting report" %>
+<div class="row"><span class="brand-mark" style="background:var(--mint-500);width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-size:1.4rem">🌱</span><div><h1 style="margin:0">LittleSteps parenting report</h1><div class="muted small">Generated <%= Time.current.strftime("%d %b %Y") %> for <%= current_user.name %></div></div></div>
+<hr class="divider">
+<h2><%= @child.name %></h2>
+<dl class="kv"><dt>Date of birth</dt><dd><%= short_date(@child.date_of_birth) %> (<%= @child.age_label %>)</dd><dt>Gender</dt><dd><%= @child.gender.capitalize %></dd><dt>Birth weight</dt><dd><%= @child.birth_weight_kg ? "#{@child.birth_weight_kg} kg" : "—" %></dd><dt>Allergies</dt><dd><%= @child.allergies.presence || "—" %></dd><dt>Feeding</dt><dd><%= @child.feeding_habits.presence || "—" %></dd><dt>Sleep routine</dt><dd><%= @child.sleep_routine.presence || "—" %></dd></dl>
+<h2 style="margin-top:20px">Growth</h2>
+<% if @records.empty? %><p class="muted">No measurements recorded.</p><% else %><%= line_chart(@records.select(&:weight_kg).map { |r| [r.measured_on, r.weight_kg.to_f] }, unit: "kg") %>
+<table class="t" style="width:100%;margin-top:8px"><thead><tr><th>Date</th><th>Weight (kg)</th><th>Height (cm)</th><th>Head (cm)</th></tr></thead><tbody><% @records.each do |r| %><tr><td><%= short_date(r.measured_on) %></td><td><%= r.weight_kg %></td><td><%= r.height_cm %></td><td><%= r.head_cm %></td></tr><% end %></tbody></table><% end %>
+<h2 style="margin-top:20px">Milestones achieved</h2>
+<% if @milestones.empty? %><p class="muted">None recorded yet.</p><% else %><ul><% @milestones.each do |m| %><li><%= m.milestone.title %> — <%= short_date(m.achieved_on) %></li><% end %></ul><% end %>
+<h2 style="margin-top:20px">Vaccinations</h2>
+<table class="t" style="width:100%"><thead><tr><th>Vaccine</th><th>Due</th><th>Given</th></tr></thead><tbody><% @vaccinations.each do |v| %><tr><td><%= v.name %></td><td><%= short_date(v.due_on) %></td><td><%= v.given_on ? short_date(v.given_on) : "—" %></td></tr><% end %></tbody></table>
+<p class="small muted" style="margin-top:16px"><%= VaccinationSchedule::DISCLAIMER %> <%= setting("disclaimer") %></p>

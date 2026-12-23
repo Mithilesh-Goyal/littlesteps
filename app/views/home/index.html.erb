@@ -1,0 +1,52 @@
+<% content_for :title, "Home" %>
+<section class="hero">
+  <p class="sub small" style="margin:0"><%= short_date(Date.current) %></p>
+  <h1><%= t("home.welcome", name: current_user.name.split.first) %> 👋</h1>
+  <% if @child %>
+    <%= link_to child_path(@child), class: "child-card" do %>
+      <%= child_avatar(@child, size: 58) %>
+      <div class="grow"><b><%= @child.name %></b><br><span class="small"><%= @child.age_label %> · <%= AgeGroup.label(@child.age_group) %></span></div><%= icon :chevron %>
+    <% end %>
+    <% if current_user.children.count > 1 %><div class="chips" style="margin-top:10px"><% current_user.children.order(:created_at).each do |c| %><%= button_to c.name, select_child_path(c), method: :post, class: "chip #{'on' if c.id == @child.id}" %><% end %></div><% end %>
+  <% else %>
+    <%= link_to new_child_path, class: "child-card" do %><span class="avatar avatar-emoji" style="width:52px;height:52px;font-size:1.6rem">➕</span><div><b><%= t("home.add_child") %></b><br><span class="small"><%= t("home.add_child_text") %></span></div><% end %>
+  <% end %>
+</section>
+
+<% if @reminders.any? %><section class="section"><div class="section-head"><h2><%= t("home.reminders") %></h2></div><div class="stack"><% @reminders.each do |r| %><%= link_to r[:url], class: "reminder #{r[:tone]}" do %><span style="font-size:1.4rem"><%= r[:icon] %></span><span class="grow"><%= r[:text] %></span><%= icon :chevron, size: 18 %><% end %><% end %></div></section><% end %>
+
+<section class="section tip-grid">
+  <% if @tip %><div class="tip-card" style="grid-column:1/-1"><div class="label">💡 <%= t("home.todays_tip") %></div><p style="font-size:1.08rem;margin:6px 0 10px"><%= @tip.text %></p><a href="#" class="small" data-controller="share" data-action="share#share" data-share-title-value="LittleSteps parenting tip" data-share-text-value="<%= @tip.text %>" data-share-url-value="<%= root_url %>"><%= icon :share, size: 16 %> Share this tip</a></div><% end %>
+  <% if @food_tip %><div class="tip-card mint"><div class="label">🥣 <%= t("home.todays_food") %></div><p style="margin:6px 0 0"><%= @food_tip.text %></p></div><% end %>
+  <% if @care_tip %><div class="tip-card"><div class="label">🛁 <%= t("home.todays_care") %></div><p style="margin:6px 0 0"><%= @care_tip.text %></p></div><% end %>
+  <% if @activity_tip %><div class="tip-card lav"><div class="label">🧩 <%= t("home.todays_activity") %></div><p style="margin:6px 0 0"><%= @activity_tip.text %></p></div><% end %>
+  <% if @expert_tip %><div class="tip-card mint"><div class="label">👩‍⚕️ <%= t("home.expert_advice") %></div><p style="margin:6px 0 0"><%= @expert_tip.text %></p></div><% end %>
+</section>
+
+<section class="section"><div class="consult-card">
+  <% if @consultation %>
+    <h2>Your consultation is active</h2><p><%= @consultation.days_left %> day<%= 's' unless @consultation.days_left == 1 %> left · <%= @consultation.package.name %></p>
+    <%= link_to t("home.open_chat"), chat_path(@consultation), class: "btn btn-peach" %>
+  <% else %>
+    <h2><%= t("home.consult_title") %></h2><p><%= t("home.consult_text") %></p>
+    <%= link_to t("home.consult_cta"), packages_path, class: "btn btn-peach" %>
+  <% end %>
+</div></section>
+
+<section class="section"><div class="section-head"><h2><%= t("home.categories") %></h2><%= link_to "See all", explore_path, class: "see-all" %></div>
+  <div class="cat-grid"><% (@categories.values.flatten.first(8)).each do |c| %><%= link_to explore_category_path(c.slug), class: "cat" do %><span class="e"><%= c.icon %></span><span><%= c.name %></span><% end %><% end %></div></section>
+
+<% if @food_picks.any? %><section class="section"><div class="section-head"><h2>🥗 <%= t("home.food") %></h2><%= link_to "All recipes", recipes_path(for_age: 1), class: "see-all" %></div>
+  <div class="scroller"><% @food_picks.each do |r| %><%= link_to recipe_path(r), class: "acard" do %><div class="thumb"><%= r.emoji %></div><div class="body"><span class="pill pill-mint"><%= r.meal %></span><h3><%= r.title %></h3><p><%= r.age_range_label %><%= " · #{r.prep_minutes} min" if r.prep_minutes %></p></div><% end %><% end %></div></section><% end %>
+
+<section class="section"><div class="section-head"><h2>🩺 <%= t("home.health") %></h2><%= link_to "All", explore_category_path("common-illnesses"), class: "see-all" %></div>
+  <div class="card soft row"><span style="font-size:2rem">🌡️</span><div class="grow"><b>Fever, cold, tummy trouble?</b><p class="muted small" style="margin:0">Home care steps, what to avoid, and exactly when to call the doctor.</p></div><%= link_to icon(:chevron), explore_category_path("common-illnesses"), class: "icon-btn", "aria-label": "Open health guides" %></div>
+  <div style="margin-top:10px"><%= link_to "🚨 Emergency warning signs", emergency_path, class: "chip" %></div></section>
+
+<% if @recommended.any? %><section class="section"><div class="section-head"><h2><%= t("home.recommended", name: @child&.name || "you") %></h2><%= link_to "Library", library_path, class: "see-all" %></div>
+  <div class="scroller"><% @recommended.each do |a| %><%= render "shared/article_card", article: a %><% end %></div></section><% end %>
+<% if @videos.any? %><section class="section"><div class="section-head"><h2>▶️ <%= t("home.videos") %></h2><%= link_to "All videos", library_path(kind: "video"), class: "see-all" %></div>
+  <div class="scroller"><% @videos.each do |a| %><%= render "shared/article_card", article: a %><% end %></div></section><% end %>
+<% if @trending.any? %><section class="section"><div class="section-head"><h2>🔥 <%= t("home.trending") %></h2></div>
+  <div class="list cols"><% @trending.each do |a| %><%= render "shared/article_card", article: a %><% end %></div></section><% end %>
+<section class="section"><%= render "shared/disclaimer" %></section>

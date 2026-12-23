@@ -1,0 +1,6 @@
+<% content_for :title, @recipe.title %>
+<%= link_to recipes_path, class: "back" do %><%= icon :back, size: 18 %> Recipes<% end %>
+<div class="card" style="text-align:center;background:var(--peach-50)"><div style="font-size:3.4rem"><%= @recipe.emoji %></div><h1><%= @recipe.title %></h1><div class="row row-wrap" style="justify-content:center"><span class="pill pill-mint"><%= @recipe.meal %></span><span class="pill pill-lav"><%= @recipe.age_range_label %></span><% if @recipe.prep_minutes %><span class="pill"><%= @recipe.prep_minutes %> min</span><% end %><% if @recipe.nutrient_focus.present? %><span class="pill pill-warn"><%= @recipe.nutrient_focus %></span><% end %></div></div>
+<section class="section card"><h2>Ingredients</h2><ul><% @recipe.ingredient_list.each do |i| %><li><%= i %></li><% end %></ul></section>
+<section class="section card"><h2>Preparation</h2><ol><% @recipe.step_list.each do |s| %><li style="margin-bottom:6px"><%= s %></li><% end %></ol></section>
+<div class="warn-box" style="margin-top:14px">Introduce one new food at a time, watch for allergies, and always supervise meals. Avoid honey under 1 year and added salt/sugar for babies.</div>

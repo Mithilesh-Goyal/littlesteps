@@ -1,0 +1,15 @@
+<% content_for :title, "Checkout" %>
+<%= link_to packages_path, class: "back" do %><%= icon :back, size: 18 %> Plans<% end %>
+<h1>Confirm your plan</h1>
+<% unless RazorpayClient.configured? %><div class="warn-box" style="margin-bottom:12px">Online payments are not switched on yet. You can review the plan, but paying is disabled until the site owner adds Razorpay keys.</div><% end %>
+<div class="card"><div class="row"><div class="grow"><h2 style="margin:0"><%= @package.name %></h2><div class="muted small"><%= @package.validity_days %> days of private chat with the expert</div></div></div>
+  <ul style="margin:10px 0 0;padding-left:1.1em"><% @package.feature_list.each do |f| %><li><%= f %></li><% end %></ul></div>
+<%= form_with url: checkout_path, method: :post, class: "stack", data: { turbo: false } do |f| %>
+  <%= hidden_field_tag :package_id, @package.id %>
+  <div class="card"><div class="field"><%= label_tag :child_id, "Consultation is for" %><%= select_tag :child_id, options_for_select(current_user.children.map { |c| ["#{c.name} (#{c.age_label})", c.id] }, current_child&.id) %></div>
+    <div class="field" style="margin-bottom:0"><%= label_tag :coupon_code, "Coupon or referral code (optional)" %><div class="row"><%= text_field_tag :coupon_code, params[:coupon_code], autocomplete: "off", style: "text-transform:uppercase" %><%= link_to "Apply", "#", class: "btn btn-ghost btn-sm", onclick: "location.href='#{new_checkout_path(package_id: @package.id)}&coupon_code='+encodeURIComponent(document.getElementById('coupon_code').value);return false;" %></div></div></div>
+  <div class="card"><table class="summary"><tr><td><%= @package.name %></td><td class="right"><%= rupees(@package.price_paise) %></td></tr><% if @payment.discount_paise.positive? %><tr><td>Coupon <b><%= @coupon.code %></b> (<%= @coupon.percent_off %>% off)</td><td class="right" style="color:var(--ok)">−<%= rupees(@payment.discount_paise) %></td></tr><% end %><tr class="total"><td>Total</td><td class="right"><%= rupees(@payment.amount_paise) %></td></tr></table></div>
+  <%= hidden_field_tag :coupon_code, @coupon&.code if @coupon && false %>
+  <label class="check"><input type="checkbox" required> <span>I understand this is parenting guidance, not medical diagnosis or emergency care.</span></label>
+  <%= f.submit (@payment.free? ? "Unlock with coupon" : "Pay #{rupees(@payment.amount_paise)} securely"), class: "btn btn-block", disabled: (!@payment.free? && !RazorpayClient.configured?) %>
+<% end %>

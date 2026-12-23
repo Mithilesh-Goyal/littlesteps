@@ -1,0 +1,11 @@
+<% content_for :title, "Chat" %>
+<%= link_to chats_path, class: "back" do %><%= icon :back, size: 18 %> All chats<% end %>
+<%= render "chats/room", consultation: @consultation, messages: @messages, viewer: @viewer, role: "parent", q: @q, submit_url: consultation_messages_path(@consultation), read_url: read_chat_path(@consultation) %>
+<% if @consultation.open? %>
+  <div class="row between" style="margin-top:10px"><span class="small muted">Not an emergency service. <%= link_to "Emergency help", emergency_path %></span><%= button_to "Close consultation", close_chat_path(@consultation), class: "btn btn-ghost btn-sm", form: { data: { turbo_confirm: "Close this consultation? You won't be able to send new messages." } } %></div>
+<% else %>
+  <div class="card" style="margin-top:12px"><h3>Rate this consultation</h3>
+    <% if @review %><span class="stars"><% 5.times do |i| %><span class="<%= 'on' if i < @review.rating %>">★</span><% end %></span><p class="muted small">Thanks for your feedback. <%= @review.approved? ? "" : "It will appear after review." %></p><% end %>
+    <%= form_with url: consultation_reviews_path(@consultation), scope: :review do |f| %><div class="star-input"><% 5.downto(1) do |i| %><input type="radio" name="review[rating]" id="star<%= i %>" value="<%= i %>" required <%= 'checked' if @review&.rating == i %>><label for="star<%= i %>" title="<%= i %> stars">★</label><% end %></div><div class="field" style="margin-top:8px"><%= f.text_area :comment, rows: 2, placeholder: "Tell us about your experience (optional)", value: @review&.comment, maxlength: 1000 %></div><%= f.submit (@review ? "Update feedback" : "Submit feedback"), class: "btn btn-sm" %><% end %>
+    <p style="margin-top:10px"><%= link_to "Start a new consultation", packages_path, class: "btn btn-soft btn-sm" %></p></div>
+<% end %>

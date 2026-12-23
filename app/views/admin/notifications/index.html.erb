@@ -1,0 +1,4 @@
+<% content_for :title, "Notifications" %>
+<div class="row between"><h1 style="margin:0">Notifications</h1><%= link_to "➕ Send notification", new_admin_notification_path, class: "btn btn-sm" %></div>
+<p class="muted">Broadcasts appear instantly in each parent's app<%= @push_ready ? " and as push notifications to enrolled devices" : " (push is off until FCM_SERVICE_ACCOUNT_JSON is set)" %>. Automatic reminders (vaccinations, tips, expiry, follow-ups) run daily via <code>rake reminders:daily</code>.</p>
+<div class="table-wrap"><table class="t"><thead><tr><th>Sent</th><th>To</th><th>Title</th></tr></thead><tbody><% @sent.each do |n| %><tr><td><%= n.created_at.strftime("%d %b %H:%M") %></td><td><%= n.user.name %></td><td><%= n.title %></td></tr><% end %><% if @sent.empty? %><tr><td colspan="3" class="muted">No broadcasts in the last 30 days.</td></tr><% end %></tbody></table></div>

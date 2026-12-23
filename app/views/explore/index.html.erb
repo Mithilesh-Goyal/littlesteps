@@ -1,0 +1,11 @@
+<% content_for :title, "Explore" %>
+<div class="page-title"><h1>Explore</h1></div>
+<%= form_with url: search_path, method: :get, class: "searchbox" do %><%= icon :search, size: 18 %><%= search_field_tag :q, nil, placeholder: "Search topics, foods, problems…", "aria-label": "Search" %><% end %>
+<div class="chips" style="margin-top:12px"><%= link_to "📚 Library", library_path, class: "chip" %><%= link_to "🥗 Recipes", recipes_path, class: "chip" %><%= link_to "🧠 Quizzes", quizzes_path, class: "chip" %><%= link_to "👥 Community", posts_path, class: "chip" %><%= link_to "🔖 Saved", bookmarks_path, class: "chip" %><%= link_to "❓ FAQs", faqs_path, class: "chip" %></div>
+<% @groups.each do |key, names| %>
+  <% cats = @categories[key] || [] %>
+  <% next if cats.empty? %>
+  <section class="section"><div class="section-head"><h2><%= I18n.locale == :hi ? names[1] : names[0] %></h2></div>
+    <div class="cat-grid"><% cats.each do |c| %><%= link_to explore_category_path(c.slug), class: "cat" do %><span class="e"><%= c.icon %></span><span><%= c.name %><% if @counts[c.id] %><br><small class="muted"><%= @counts[c.id] %> guide<%= 's' if @counts[c.id] != 1 %></small><% end %></span><% end %><% end %></div></section>
+<% end %>
+<section class="section"><%= render "shared/disclaimer" %></section>

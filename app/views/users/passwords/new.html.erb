@@ -1,0 +1,10 @@
+<div class="auth-wrap"><div class="auth-card">
+  <h1>Reset your password</h1>
+  <p class="muted">Enter the email on your account. We'll send a reset link. (Mobile-only accounts: contact support.)</p>
+  <%= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f| %>
+    <% if resource.errors.any? %><div class="errors"><%= resource.errors.full_messages.to_sentence %></div><% end %>
+    <div class="field"><%= f.label :email %><%= f.email_field :email, autofocus: true, required: true %></div>
+    <%= f.submit "Send reset link", class: "btn btn-block" %>
+  <% end %>
+  <p class="center small" style="margin-top:12px"><%= link_to "Back to log in", new_user_session_path %></p>
+</div></div>

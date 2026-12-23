@@ -1,0 +1,19 @@
+<%= form_with model: child, html: { multipart: true } do |f| %>
+  <% if child.errors.any? %><div class="errors">Please fix:<ul><% child.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <div class="form-grid two">
+    <div class="field"><%= f.label :name, "Child's name" %><%= f.text_field :name, required: true, maxlength: 60 %></div>
+    <div class="field"><%= f.label :date_of_birth, "Date of birth" %><%= f.date_field :date_of_birth, required: true, max: Date.current, min: 18.years.ago.to_date %><div class="hint">Age and age group are calculated automatically.</div></div>
+  </div>
+  <div class="field"><span class="label">Gender</span><div class="row row-wrap"><% [["girl", "👧 Girl"], ["boy", "👦 Boy"], ["other", "🧒 Other"]].each do |v, l| %><label class="check chip" style="padding:10px 16px"><%= f.radio_button :gender, v %> <%= l %></label><% end %></div></div>
+  <div class="form-grid two">
+    <div class="field"><%= f.label :birth_weight_kg, "Birth weight (kg)" %><%= f.number_field :birth_weight_kg, step: 0.01, min: 0.4, max: 7.9, inputmode: "decimal" %></div>
+    <div class="field"><%= f.label :birth_height_cm, "Birth length (cm)" %><%= f.number_field :birth_height_cm, step: 0.1, min: 20, max: 69, inputmode: "decimal" %></div>
+  </div>
+  <div class="field"><%= f.label :birth_details, "Birth details (optional)" %><%= f.text_area :birth_details, rows: 2, placeholder: "e.g. full term, normal delivery, NICU stay…" %></div>
+  <div class="field"><%= f.label :feeding_habits, "Feeding habits" %><%= f.text_area :feeding_habits, rows: 2, placeholder: "Breast milk / formula / solids started…" %></div>
+  <div class="field"><%= f.label :sleep_routine, "Sleep routine" %><%= f.text_area :sleep_routine, rows: 2, placeholder: "Bedtime, naps, night wakings…" %></div>
+  <div class="field"><%= f.label :allergies, "Allergies" %><%= f.text_field :allergies, placeholder: "e.g. cow's milk, peanuts — or None" %></div>
+  <div class="field"><%= f.label :medical_history, "Relevant medical history (optional)" %><%= f.text_area :medical_history, rows: 3 %><div class="hint">🔒 Stored encrypted. Only you and the expert you consult can see it.</div></div>
+  <div class="field"><%= f.label :photo, "Photo (optional)" %><%= f.file_field :photo, accept: "image/png,image/jpeg,image/webp" %></div>
+  <%= f.submit (child.persisted? ? "Save changes" : "Create profile"), class: "btn btn-block" %>
+<% end %>

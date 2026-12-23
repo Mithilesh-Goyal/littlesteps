@@ -1,0 +1,26 @@
+<%= form_with model: [:admin, @record], url: (@record.persisted? ? url_for(action: :update, id: @record.id, only_path: true) : list_path), html: { multipart: true } do |f| %>
+  <% if @record.errors.any? %><div class="errors">Please fix:<ul><% @record.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <% fields.each do |fd| %>
+    <% name = fd[:name] %>
+    <% if fd[:as] == :check %>
+      <label class="check field"><%= f.check_box name %> <span><%= fd[:label] %></span></label>
+    <% else %>
+      <div class="field">
+        <%= f.label name, fd[:label] %>
+        <% if fd[:as] == :text %><%= f.text_area name, rows: fd[:rows] || 4 %>
+        <% elsif fd[:as] == :number %><%= f.number_field name, step: "any", value: @record.public_send(name) %>
+        <% elsif fd[:as] == :datetime %><%= f.datetime_local_field name, value: @record.public_send(name)&.strftime("%Y-%m-%dT%H:%M") %>
+        <% elsif fd[:as] == :file %>
+          <%= f.file_field name %>
+          <% att = @record.public_send(name) %>
+          <% if att.respond_to?(:attached?) && att.attached? %><div class="hint">Current: <%= att.filename %> (upload a new one to replace)</div><% end %>
+        <% elsif fd[:as] == :select %>
+          <% opts = fd[:options].respond_to?(:call) ? fd[:options].call : fd[:options] %>
+          <%= f.select name, opts, include_blank: fd[:blank] %>
+        <% else %><%= f.text_field name %><% end %>
+        <% if fd[:hint] %><div class="hint"><%= fd[:hint] %></div><% end %>
+      </div>
+    <% end %>
+  <% end %>
+  <div class="row"><%= f.submit "Save", class: "btn" %><%= link_to "Cancel", list_path, class: "btn btn-ghost" %></div>
+<% end %>

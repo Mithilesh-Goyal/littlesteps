@@ -1,0 +1,1 @@
+<% flash.each do |type, msg| %><div class="flash flash-<%= type == 'notice' ? 'notice' : 'alert' %>" role="status" data-controller="dismiss"><%= msg %></div><% end %>

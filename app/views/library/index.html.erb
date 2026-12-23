@@ -1,0 +1,5 @@
+<% content_for :title, "Library" %>
+<div class="page-title"><h1>📚 Learning library</h1></div>
+<div class="chips"><%= link_to "All", library_path, class: "chip #{'on' unless @kind}" %><% Article::KINDS.each do |k| %><%= link_to "#{Article::KIND_LABELS[k]} (#{@counts[k].to_i})", library_path(kind: k), class: "chip #{'on' if @kind == k}" %><% end %></div>
+<% if @articles.empty? %><%= render "shared/empty", emoji: "📭", title: "Nothing in this section yet" %><% else %>
+<div class="list cols" style="margin-top:10px"><% @articles.each do |a| %><%= render "shared/article_card", article: a %><% end %></div><%= render "shared/pagination", page: @page %><% end %>
