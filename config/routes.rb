@@ -61,6 +61,8 @@ Rails.application.routes.draw do
   end
   resources :payments, only: [ :index, :show ]
   post "webhooks/razorpay", to: "webhooks#razorpay"
+  # Called by an external scheduler (see README "Scheduled jobs"); protected by CRON_TOKEN.
+  post "internal/cron/:task", to: "internal/cron#run", as: :internal_cron
 
   resources :chats, only: [ :index, :show ] do
     member do

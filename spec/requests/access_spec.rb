@@ -213,3 +213,22 @@ RSpec.describe "Admin / parent separation", type: :request do
     expect(child.reload.name).not_to eq("Hacked")
   end
 end
+
+RSpec.describe "Internal cron endpoint", type: :request do
+  it "is disabled without CRON_TOKEN, and rejects wrong tokens" do
+    post internal_cron_path(task: "daily"); expect(response).to have_http_status(:not_found)
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with("CRON_TOKEN").and_return("s3cret")
+    post internal_cron_path(task: "daily"), headers: { "Authorization" => "Bearer nope" }
+    expect(response).to have_http_status(:unauthorized)
+  end
+
+  it "runs the daily job with the right token" do
+    allow(ENV).to receive(:[]).and_call_original
+    allow(ENV).to receive(:[]).with("CRON_TOKEN").and_return("s3cret")
+    expect { post internal_cron_path(task: "daily"), headers: { "Authorization" => "Bearer s3cret" } }.to have_enqueued_job(DailyRemindersJob)
+    expect(response).to have_http_status(:ok)
+    post internal_cron_path(task: "bogus"), headers: { "Authorization" => "Bearer s3cret" }
+    expect(response).to have_http_status(:not_found)
+  end
+end

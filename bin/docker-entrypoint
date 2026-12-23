@@ -3,6 +3,10 @@
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
   ./bin/rails db:prepare
+  # Idempotent: loads categories/guides/packages and creates the admin from ADMIN_EMAIL/ADMIN_PASSWORD if missing.
+  if [ "${RUN_SEEDS}" == "true" ]; then
+    ./bin/rails db:seed
+  fi
 fi
 
 exec "${@}"
