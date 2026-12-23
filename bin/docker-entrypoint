@@ -2,6 +2,10 @@
 
 # If running the rails server then create or migrate existing database
 if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  if [ -z "${DATABASE_URL}" ]; then
+    echo "ERROR: DATABASE_URL is not set. In Render open Environment, add your Neon direct connection string as DATABASE_URL, then redeploy." >&2
+    exit 1
+  fi
   ./bin/rails db:prepare
   # Idempotent: loads categories/guides/packages and creates the admin from ADMIN_EMAIL/ADMIN_PASSWORD if missing.
   if [ "${RUN_SEEDS}" == "true" ]; then
