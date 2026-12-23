@@ -7,9 +7,15 @@ if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
     exit 1
   fi
   ./bin/rails db:prepare
-  # Idempotent: loads categories/guides/packages and creates the admin from ADMIN_EMAIL/ADMIN_PASSWORD if missing.
+  # Seed only when the database has no content or no admin yet, and do it in the background so the
+  # web server opens its port straight away (seeding over a remote DB can take minutes; Render times out at ~5).
   if [ "${RUN_SEEDS}" == "true" ]; then
-    ./bin/rails db:seed
+    if ./bin/rails runner 'exit(Category.exists? && User.admins.exists? ? 0 : 1)' 2>/dev/null; then
+      echo "Seed data and admin already present; skipping seeds."
+    else
+      echo "Seeding in the background..."
+      ./bin/rails db:seed &
+    fi
   fi
 fi
 
