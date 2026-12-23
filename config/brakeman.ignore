@@ -1,0 +1,29 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "warning_code": 18,
+      "fingerprint": "a9acb053213839d0ad5a4b3e26b8cfaa7460ac776bce3e3883f14b82171e6496",
+      "check_name": "Redirect",
+      "message": "Possible unprotected redirect",
+      "file": "app/controllers/messages_controller.rb",
+      "line": 32,
+      "link": "https://brakemanscanner.org/docs/warning_types/redirect/",
+      "code": "redirect_to(Message.find(params[:id]).file.blob.url(:expires_in => 5.minutes, :disposition => ((:attachment or :inline))), :allow_other_host => true)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "MessagesController",
+        "method": "file"
+      },
+      "user_input": "Message.find(params[:id]).file.blob.url(:expires_in => 5.minutes, :disposition => ((:attachment or :inline)))",
+      "confidence": "Weak",
+      "cwe_id": [
+        601
+      ],
+      "note": "Intentional: redirects to a 5-minute signed storage URL, only after verifying the requester is the consultation's parent or an admin (MessagesController#file)."
+    }
+  ],
+  "updated": "2026-12-23 00:00:00 +0000",
+  "brakeman_version": "8.1.1"
+}
